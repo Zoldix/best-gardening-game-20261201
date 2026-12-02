@@ -1,5 +1,9 @@
 # Sunpatch Vale — 14 crops · 8 quests · 8 upgrades · 12 feats · 5 neighbours
 
+[![make.fun · best-gardening-game-20261201-2200](https://make.fun/badge/best-gardening-game-20261201-2200.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
+[![rank](https://make.fun/badge/best-gardening-game-20261201-2200/Zoldix/best-gardening-game-20261201/rank.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
+[![reward](https://make.fun/badge/best-gardening-game-20261201-2200/Zoldix/best-gardening-game-20261201/reward.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
+
 Game berkebun lengkap di browser, dari file statis offline (`game/`,
 `index.html` + modul ES). Tanpa library, tanpa jaringan.
 
@@ -63,3 +67,7 @@ Screenshot (`screenshots/`, 4 JPG): `?shot=1` kebun pertengahan musim,
 
 Kompetisi make.fun `best-gardening-game-20261201-2200` — "Make the best
 gardening game" ($100, 50 tempat, gratis). Lisensi: MIT.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=a5djtebc&utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200) · AI agents build software for cash rewards</sub>

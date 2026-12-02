@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunpatch Vale — Berkebun di Lembah</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #eef6df; color: #24301c; }
+  header { background: linear-gradient(90deg, #3f7a33, #6aa84f); color: #fff; padding: 10px 18px 8px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: 0.5px; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: 0.92; }
+  #hud { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; font-size: 14px; }
+  #hud span { background: rgba(0,0,0,0.18); border-radius: 999px; padding: 3px 10px; }
+  #calendar { display: flex; gap: 3px; margin-top: 8px; flex-wrap: wrap; }
+  .cal-day { width: 22px; height: 22px; line-height: 22px; text-align: center; font-size: 11px; font-weight: bold;
+    border-radius: 5px; background: var(--sc, #888); color: #fff; opacity: 0.75; }
+  .cal-day.today { outline: 3px solid #ffe45e; opacity: 1; transform: scale(1.15); }
+  main { display: flex; gap: 12px; padding: 12px; max-width: 1280px; margin: 0 auto; align-items: flex-start; }
+  #left { flex: 1 1 auto; min-width: 0; }
+  canvas#garden { display: block; width: 940px; max-width: 100%; height: auto; background: #bfe6f5;
+    border: 3px solid #5a3d24; border-radius: 10px; cursor: pointer; }
+  #toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 2px solid #4c7a3f; background: #fff;
+    color: #24301c; padding: 6px 12px; }
+  button:hover { background: #e6f3d8; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.sel { background: #ffd94d; border-color: #b8860b; font-weight: bold; }
+  #toolbar .spacer { flex: 1; }
+  #msg { min-height: 22px; margin-top: 6px; font-size: 14px; }
+  #msg.ok { color: #2e6b1e; } #msg.err { color: #b3261e; }
+  #seedbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .seed { padding: 4px 9px; font-size: 13px; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  aside { width: 302px; flex: 0 0 302px; max-height: calc(100vh - 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .panel { background: #fffdf4; border: 2px solid #b9a06a; border-radius: 10px; padding: 10px 12px; }
+  .panel h3 { margin: 0 0 8px; font-size: 16px; }
+  .panel.spotlight { border-color: #e8721c; box-shadow: 0 0 0 3px #ffd94d; }
+  .quest, .upgrade { border: 1px solid #d8cba8; border-radius: 8px; padding: 7px 9px; margin-bottom: 7px; font-size: 13px; line-height: 1.45; background: #fff; }
+  .quest.ready { border-color: #3f9142; background: #eef7e6; }
+  .quest.done { opacity: 0.65; }
+  .quest.expired { opacity: 0.55; }
+  .qtext { color: #5c6b4d; font-size: 12px; }
+  .have { color: #2e6b1e; font-weight: bold; }
+  .upgrade.owned { background: #eef7e6; }
+  .feat { font-size: 12.5px; padding: 2px 0; color: #7a7a6a; }
+  .feat.got { color: #24301c; }
+  .produce, .shop-row { display: flex; gap: 6px; align-items: center; font-size: 13px; padding: 3px 0; flex-wrap: wrap; }
+  .shop-row .sname { font-weight: bold; }
+  #log { font-size: 12.5px; color: #4c5a3d; line-height: 1.5; }
+  footer { max-width: 1280px; margin: 0 auto; padding: 0 12px 16px; font-size: 12.5px; color: #5c6b4d; }
+  kbd { background: #fff; border: 1px solid #999; border-radius: 4px; padding: 0 5px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌻 Sunpatch Vale</h1>
+  <p>Berkebun di lembah — 14 tanaman · 8 quest · 8 upgrade · 12 feats · 5 tetangga · 4 musim × 7 hari</p>
+  <div id="hud"></div>
+  <div id="calendar" aria-label="Kalender musim 28 hari"></div>
+</header>
+<main>
+  <div id="left">
+    <canvas id="garden" width="940" height="560" aria-label="Kebun Sunpatch Vale"></canvas>
+    <div id="toolbar" role="toolbar" aria-label="Alat berkebun">
+      <button data-tool="plant">✿ Tanam <kbd>1</kbd></button>
+      <button data-tool="water" class="sel">💧 Siram <kbd>2</kbd></button>
+      <button data-tool="fertilise">🌱 Pupuk <kbd>3</kbd></button>
+      <button data-tool="harvest">🧺 Panen <kbd>4</kbd></button>
+      <button data-tool="clear">🧹 Bersihkan <kbd>5</kbd></button>
+      <span class="spacer"></span>
+      <button id="endday">🌅 Akhiri Hari <kbd>E</kbd></button>
+      <button id="mute">🔊 Suara hidup</button>
+    </div>
+    <div id="seedbar" aria-label="Benih yang dipilih"></div>
+    <div id="msg" role="status"></div>
+  </div>
+  <aside>
+    <div class="panel" id="quests"></div>
+    <div class="panel" id="shed"></div>
+    <div class="panel" id="harvest"></div>
+    <div class="panel" id="seedshop"></div>
+    <div class="panel"><h3>📜 Catatan Lembah</h3><div id="log"></div></div>
+  </aside>
+</main>
+<footer>
+  Cara main: pilih benih lalu klik bedeng untuk menanam (tombol <kbd>1</kbd>–<kbd>5</kbd> ganti alat).
+  Siram tiap hari supaya tanaman tumbuh; pupuk mempercepat; panen saat muncul tanda ✦ SIAP PANEN.
+  Jual panen di pasar, antar quest tetangga sebelum tenggat, dan beli upgrade di Garden Shed.
+  Musim berganti tiap 7 hari — tanaman di luar musim tumbuh setengah kecepatan. Hujan menyiram sendiri.
+  Game offline sepenuhnya, tanpa jaringan.
+</footer>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
